@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KOS Boy ความรู้ภัยพิบัติ</title>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      height: 100vh;
+    }
+    
+    .chatbox {
+      width: 100%;
+      max-width: 500px;
+      height: 100vh;
+      max-height: 100vh;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -2px 0 8px rgba(0,0,0,0.1);
+      border-radius: 0;
+    }
+    
+    .chatheader {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+      color: #ffffff;
+      padding: 16px;
+      font-weight: 600;
+      text-align: center;
+      font-size: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      flex-shrink: 0;
+    }
+    
+    .chatlog {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+    }
+    
+    .msg {
+      display: flex;
+      margin: 4px 0;
+      animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .msg-content {
+      padding: 10px 14px;
+      border-radius: 20px;
+      max-width: 85%;
+      word-wrap: break-word;
+      line-height: 1.4;
+      font-size: 15px;
+    }
+    
+    .user {
+      justify-content: flex-end;
+    }
+    
+    .user .msg-content {
+      background: #0084ff;
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .bot {
+      justify-content: flex-start;
+    }
+    
+    .bot .msg-content {
+      background: #e5e5ea;
+      color: #000000;
+      border-bottom-left-radius: 4px;
+    }
+    
+    .inputbox {
+      display: flex;
+      gap: 8px;
+      border-top: 1px solid #e5e5ea;
+      background: #ffffff;
+      padding: 10px 12px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+    
+    .inputbox input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #e5e5ea;
+      border-radius: 24px;
+      background: #f5f5f5;
+      color: #000000;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    
+    .inputbox input:focus {
+      border-color: #0084ff;
+      background: #ffffff;
+    }
+    
+    .inputbox input::placeholder {
+      color: #999999;
+    }
+    
+    .inputbox button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 50%;
+      background: #0084ff;
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    
+    .inputbox button:active {
+      background: #0073e6;
+      transform: scale(0.95);
+    }
+    
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    
+    .options button {
+      padding: 12px 16px;
+      border: 1px solid #e5e5ea;
+      border-radius: 12px;
+      background: #f5f5f5;
+      color: #0084ff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    
+    .options button:active {
+      background: #e5e5ea;
+      transform: scale(0.98);
+    }
+    
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 3px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9ca3af;
+    }
+    
+    @media (max-width: 480px) {
+      .chatbox {
+        border-radius: 0;
+        box-shadow: none;
+      }
+      
+      .msg-content {
+        max-width: 90%;
+        font-size: 14px;
+        padding: 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="chatbox">
+    <div class="chatheader">🤖 KOS Boy</div>
+    <div id="chatlog" class="chatlog"></div>
+    <div class="inputbox">
+      <input id="userInput" type="text" placeholder="พิมพ์หรือเลือกตัวเลือก..." />
+      <button onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+
+  <script>
+    const knowledge = {
+      "น้ำท่วม": {
+        info: "🌊 น้ำท่วมเกิดจากฝนตกหนัก แม่น้ำล้นตลิ่ง หรือระบบระบายน้ำไม่เพียงพอ",
+        prevent: "✅ วิธีป้องกัน: สร้างเขื่อน/ฝาย, ทำระบบระบายน้ำที่ดี, ยกพื้นบ้านสูง, เตรียมแผนหนีภัย",
+        response: "🆘 หลังน้ำท่วม: ดื่มน้ำสะอาด, ทำความสะอาดบ้าน, ระวังโรคระบาด, ติดต่อหน่วยงานช่วยเหลือ"
+      },
+      "ไฟป่า": {
+        info: "🔥 ไฟป่าเกิดจากความร้อนสูงหรือการกระทำของมนุษย์ ทำลายป่าไม้และสัตว์ป่า",
+        prevent: "✅ วิธีป้องกัน: ห้ามเผาป่า, จัดทำแนวกันไฟ, เฝ้าระวังช่วงฤดูแล้ง",
+        response: "🆘 หลังไฟป่า: ตรวจสุขภาพจากควัน, ฟื้นฟูพื้นที่ป่า, ช่วยเหลือสัตว์ที่บาดเจ็บ"
+      },
+      "พายุลม": {
+        info: "💨 พายุลมคือกระแสลมแรงผิดปกติ สามารถพัดบ้านเรือนและต้นไม้หักโค่นได้",
+        prevent: "✅ วิธีป้องกัน: ตรวจสอบความแข็งแรงของบ้าน, ตัดแต่งต้นไม้ใหญ่, เตรียมที่หลบภัย",
+        response: "🆘 หลังพายุลม: ตรวจสอบความเสียหาย, ซ่อมแซมบ้าน, ระวังสายไฟขาด"
+      },
+      "พายุฝน": {
+        info: "🌧️ พายุฝนคือฝนตกหนักพร้อมลมแรง ทำให้เกิดน้ำท่วมฉับพลันและดินถล่มได้",
+        prevent: "✅ วิธีป้องกัน: หลีกเลี่ยงพื้นที่เสี่ยง, เตรียมอุปกรณ์ฉุกเฉิน, ฟังประกาศเตือนภัย",
+        response: "🆘 หลังพายุฝน: เคลียร์เศษซาก, ตรวจสอบระบบไฟฟ้า, ช่วยเหลือผู้ประสบภัย"
+      },
+      "ฟ้าผ่า": {
+        info: "⚡ ฟ้าผ่าเกิดจากการคายประจุไฟฟ้าในบรรยากาศ อันตรายต่อชีวิตและทรัพย์สิน",
+        prevent: "✅ วิธีป้องกัน: หลีกเลี่ยงพื้นที่โล่ง, ไม่ยืนใต้ต้นไม้ใหญ่, ติดตั้งสายล่อฟ้า",
+        response: "🆘 หลังฟ้าผ่า: ตรวจสอบอุปกรณ์ไฟฟ้า, ช่วยเหลือผู้บาดเจ็บ, แจ้งเจ้าหน้าที่"
+      },
+      "แผ่นดินไหว": {
+        info: "🌍 แผ่นดินไหวเกิดจากการเคลื่อนตัวของเปลือกโลก ทำให้สิ่งก่อสร้างพังเสียหาย",
+        prevent: "✅ วิธีป้องกัน: สร้างอาคารให้ทนแรงสั่นสะเทือน, เตรียมเส้นทางหนีภัย, ฝึกซ้อมอพยพ",
+        response: "🆘 หลังแผ่นดินไหว: ตรวจสอบโครงสร้างบ้าน, ระวังไฟไหม้, ช่วยเหลือผู้ติดอยู่ใต้ซาก"
+      },
+      "ดินโคลนถล่ม": {
+        info: "⛰️ ดินโคลนถล่มเกิดจากฝนตกหนักทำให้ดินอุ้มน้ำมากเกินไป ไหลลงมาทับถมพื้นที่ด้านล่าง",
+        prevent: "✅ วิธีป้องกัน: หลีกเลี่ยงการสร้างบ้านบนไหล่เขา, ปลูกต้นไม้ยึดดิน, ติดตั้งระบบระบายน้ำ",
+        response: "🆘 หลังดินโคลนถล่ม: เคลื่อนย้ายผู้ประสบภัย, เคลียร์เส้นทาง, ฟื้นฟูพื้นที่"
+      },
+      "สงคราม": {
+        info: "⚔️ สงครามคือการสู้รบระหว่างประเทศหรือกลุ่มคน ส่งผลกระทบต่อชีวิต เศรษฐกิจ และสังคม",
+        prevent: "✅ วิธีป้องกัน: ส่งเสริมการเจรจา, สร้างความเข้าใจระหว่างประเทศ, สนับสนุนสันติภาพ",
+        response: "🆘 หลังสงคราม: ฟื้นฟูเศรษฐกิจ, เยียวยาผู้ได้รับผลกระทบ, สร้างความปรองดอง"
+      }
+    };
+
+
+    function sendMsg() {
+      const input = document.getElementById("userInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMsg("user", text);
+
+      let reply = "❓ ฉันยังไม่มีข้อมูลเรื่องนี้";
+      for (const key in knowledge) {
+        if (text.includes(key)) {
+          reply = showOptions(key);
+          break;
+        }
+      }
+
+      setTimeout(() => addMsg("bot", reply, true), 500);
+      input.value = "";
+    }
+
+    function addMsg(role, text, isHTML=false) {
+      const chatlog = document.getElementById("chatlog");
+      const msgDiv = document.createElement("div");
+      msgDiv.className = "msg " + role;
+      
+      const content = document.createElement("div");
+      content.className = "msg-content";
+      
+      if (isHTML) {
+        content.innerHTML = text;
+      } else {
+        content.textContent = text;
+      }
+      
+      msgDiv.appendChild(content);
+      chatlog.appendChild(msgDiv);
+      chatlog.scrollTop = chatlog.scrollHeight;
+    }
+
+    function showOptions(topic) {
+      return `
+        <div>${topic} - เลือกข้อมูลที่ต้องการ:</div>
+        <div class="options">
+          <button onclick="showDetail('${topic}','info')">ข้อมูลพื้นฐาน</button>
+          <button onclick="showDetail('${topic}','prevent')">วิธีป้องกัน</button>
+          <button onclick="showDetail('${topic}','response')">รับมือหลังเกิดเหตุ</button>
+        </div>
+      `;
+    }
+
+    function showDetail(topic, type) {
+      const reply = knowledge[topic][type];
+      addMsg("bot", reply);
+    }
+
+    addMsg("bot", "สวัสดีครับ! ฉันคือ KOS Boy ความรู้ภัยพิบัติ พิมพ์เช่น 'น้ำท่วม' หรือ 'ไฟป่า' แล้วเลือกตัวเลือกที่ต้องการ");
+  </script>
+</body>
+</html>
